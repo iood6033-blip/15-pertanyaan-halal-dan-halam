@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Halal & Haram</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #087f5b, #b2f2bb);
+  text-align: center;
+  padding: 20px;
+}
+.game {
+  background: white;
+  max-width: 450px;
+  margin: auto;
+  padding: 22px;
+  border-radius: 18px;
+}
+h1 { color: #087f5b; }
+.kelompok {
+  background: #e6fcf5;
+  padding: 10px;
+  border-radius: 12px;
+  margin: 15px 0;
+  text-align: left;
+}
+.kelompok h3 { text-align: center; color: #087f5b; }
+.info {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 13px;
+}
+#question { font-size: 19px; margin: 25px 0; }
+button {
+  width: 100%;
+  padding: 13px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 10px;
+  background: #087f5b;
+  color: white;
+  font-size: 16px;
+}
+button:disabled { opacity: 0.7; }
+#feedback { font-weight: bold; margin: 15px; }
+</style>
+</head>
+
+<body>
+<div class="game">
+
+<h1>🍽️ Petualangan Halal & Haram</h1>
+
+<div class="kelompok">
+<h3>👥 NAMA KELOMPOK</h3>
+<p>1. Endriani</p>
+<p>2. Adrian Suka D</p>
+<p>3. Icall</p>
+</div>
+
+<p>Jawab 15 pertanyaan dan kumpulkan skor tertinggi!</p>
+
+<div class="info">
+<span id="level">Soal: 1/15</span>
+<span id="score">Skor: 0</span>
+<span id="lives">❤️❤️❤️</span>
+</div>
+
+<h2 id="food">🍖</h2>
+<p id="question"></p>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="next" onclick="nextQuestion()" hidden>Soal Berikutnya ➜</button>
+<div id="result"></div>
+
+</div>
+
+<script>
+const questions = [
+{q:"Daging babi termasuk makanan...",a:["Halal","Haram","Makruh","Mubah"],c:1,icon:"🐖"},
+{q:"Ikan laut termasuk makanan...",a:["Haram","Halal","Najis","Dilarang"],c:1,icon:"🐟"},
+{q:"Minuman keras atau khamr hukumnya...",a:["Halal","Sunah","Haram","Mubah"],c:2,icon:"🥃"},
+{q:"Buah kurma termasuk makanan...",a:["Haram","Halal","Makruh","Najis"],c:1,icon:"🌴"},
+{q:"Ayam yang disembelih sesuai syariat Islam termasuk...",a:["Haram","Halal","Najis","Makruh"],c:1,icon:"🐔"},
+{q:"Daging anjing untuk dimakan hukumnya...",a:["Halal","Sunah","Haram","Mubah"],c:2,icon:"🐕"},
+{q:"Susu sapi yang tidak tercampur bahan haram termasuk...",a:["Halal","Haram","Najis","Dilarang"],c:0,icon:"🥛"},
+{q:"Darah yang mengalir untuk dikonsumsi hukumnya...",a:["Halal","Haram","Sunah","Mubah"],c:1,icon:"🩸"},
+{q:"Madu murni termasuk makanan...",a:["Haram","Halal","Makruh","Najis"],c:1,icon:"🍯"},
+{q:"Hewan yang mati tanpa disembelih sesuai syariat disebut...",a:["Halal","Bangkai","Mubah","Sunah"],c:1,icon:"🍖"},
+{q:"Bayam dan kangkung termasuk makanan...",a:["Halal","Haram","Najis","Dilarang"],c:0,icon:"🥬"},
+{q:"Makanan yang mengandung racun berbahaya untuk tubuh...",a:["Dianjurkan","Selalu halal","Dilarang","Sunah"],c:2,icon:"☠️"},
+{q:"Telur ayam termasuk makanan...",a:["Haram","Halal","Najis","Makruh"],c:1,icon:"🥚"},
+{q:"Daging sapi yang disembelih sesuai syariat Islam termasuk...",a:["Haram","Halal","Najis","Makruh"],c:1,icon:"🐄"},
+{q:"Makanan yang mengandung bahan haram hukumnya...",a:["Halal","Sunah","Haram","Mubah"],c:2,icon:"🍔"}
+];
+
+let current = 0;
+let score = 0;
+let lives = 3;
+let answered = false;
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+
+  document.getElementById("level").textContent =
+    `Soal: ${current+1}/15`;
+  document.getElementById("score").textContent =
+    `Skor: ${score}`;
+  document.getElementById("lives").textContent =
+    "❤️".repeat(lives);
+  document.getElementById("food").textContent = q.icon;
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").hidden = true;
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  q.a.forEach((answer,index) => {
+    const btn = document.createElement("button");
+    btn.textContent = String.fromCharCode(65+index)+". "+answer;
+    btn.onclick = () => checkAnswer(index);
+    answers.appendChild(btn);
+  });
+}
+
+function checkAnswer(choice) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  document.querySelectorAll("#answers button").forEach(btn => {
+    btn.disabled = true;
+  });
+
+  if (choice === q.c) {
+    score += 10;
+    document.getElementById("feedback").textContent =
+      "✅ Benar! Hebat!";
+  } else {
+    lives--;
+    document.getElementById("feedback").textContent =
+      "❌ Kurang tepat! Jawaban: "+q.a[q.c];
+  }
+
+  document.getElementById("score").textContent = "Skor: "+score;
+  document.getElementById("lives").textContent = "❤️".repeat(lives);
+  document.getElementById("next").hidden = false;
+}
+
+function nextQuestion() {
+  if (lives <= 0 || current === questions.length-1) {
+    finishGame();
+    return;
+  }
+  current++;
+  showQuestion();
+}
+
+function finishGame() {
+  document.getElementById("food").textContent = "🏆";
+  document.getElementById("question").textContent = "Permainan selesai!";
+  document.getElementById("answers").innerHTML = "";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").hidden = true;
+  document.getElementById("result").innerHTML =
+    `<h2>Skor Akhir: ${score}/150</h2>
+    <p>${lives > 0 ? "Hebat! Kamu berhasil menyelesaikan permainan!" : "Nyawamu habis! Coba lagi ya!"}</p>
+    <button onclick="restartGame()">🔄 Main Lagi</button>`;
+}
+
+function restartGame() {
+  current = 0;
+  score = 0;
+  lives = 3;
+  document.getElementById("result").innerHTML = "";
+  showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
